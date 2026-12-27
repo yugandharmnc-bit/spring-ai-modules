@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: spring-ai-incident-management
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/incidentdb}
+    username: ${DB_USERNAME:incident}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:12}
+      connection-timeout: 5000
+  sql:
+    init:
+      mode: always
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+          temperature: 0.1
+      embedding:
+        model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: 1536
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        max-document-batch-size: 200
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: false
+  profiles:
+    active:
+      - local
+
+server:
+  port: ${SERVER_PORT:8090}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  shutdown: graceful
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+incident:
+  agents:
+    timeout: ${AGENT_TIMEOUT:90s}
+    retry:
+      max-attempts: ${AGENT_RETRY_MAX_ATTEMPTS:3}
+      initial-backoff: ${AGENT_RETRY_INITIAL_BACKOFF:500ms}
+    executor:
+      core-pool-size: ${AGENT_POOL_SIZE:6}
+      max-pool-size: ${AGENT_POOL_MAX_SIZE:8}
+      queue-capacity: 30
+  knowledge:
+    top-k: ${KNOWLEDGE_TOP_K:4}
+    similarity-threshold: ${KNOWLEDGE_SIMILARITY_THRESHOLD:0.55}
+    max-context-chars: ${KNOWLEDGE_MAX_CONTEXT_CHARS:10000}
+
+logging:
+  level:
+    com.example.incidentai: INFO
